@@ -58,6 +58,15 @@ to use them.
   ## Path to publish the metrics on.
   # path = "/metrics"
 
+  ## Per-host service discovery (fork extension).
+  ## Metrics are split by the value of the tag "sdtag". <sdpath> serves a
+  ## Prometheus HTTP SD list with one target per host:
+  ##   <url><sdpath>/metrics/<sdtag>/<value>
+  ## Metrics without the tag are served on "path". Hosts that sent nothing for
+  ## 2 x expiration_interval are removed; an unknown host returns HTTP 404.
+  # sdpath = "/sd"
+  # sdtag = "instance"
+
   ## Expiration interval for each metric. 0 == no expiration
   # expiration_interval = "60s"
 
