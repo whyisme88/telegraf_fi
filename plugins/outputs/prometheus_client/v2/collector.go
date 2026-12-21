@@ -94,11 +94,12 @@ func (c *Collector) Add(metrics []telegraf.Metric) error {
 		c.coll.Add(metric, time.Now())
 	}
 
-	// Expire metrics, doing this on Add ensure metrics are removed even if no
-	// one is querying the data.
-	if c.expireDuration != 0 {
-		c.coll.Expire(time.Now(), c.expireDuration)
-	}
+	// No Expire() here (fork change): it walks every series of the collection
+	// while holding the lock, so running it on every flush made writes cost
+	// O(series) and blocked scrapes. Collect() expires instead; every host is
+	// scraped via HTTP SD, and hosts that stop sending are pruned by the output.
+	// Trade-off: a host that is written to but never scraped keeps expired
+	// series in memory until its next scrape.
 
 	return nil
 }

@@ -338,11 +338,10 @@ func (p *PrometheusClient) Write(metrics []telegraf.Metric) error {
 		return nil
 	}
 
-	// Group by host first and call Add() ONCE per host per batch.
-	// The collectors run Expire() over their whole series set on every Add();
-	// calling Add() per single metric (old code) made each flush cost
-	// O(batch_size x series_per_host) while holding the collector lock,
-	// which blocks scrapes and leads to scrape timeouts -> gaps.
+	// Group by host first and call Add() ONCE per host per batch, so each
+	// host's collector lock is taken once per flush instead of once per metric.
+	// (The v1 collector still runs Expire() over its whole series set on every
+	// Add(); the v2 collector only expires on Collect().)
 	groups := make(map[string][]telegraf.Metric)
 	for _, m := range metrics {
 		name, ok := m.GetTag(p.SDTag)
